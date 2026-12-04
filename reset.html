@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amanecida Edición Hotel: Santiago & Lina</title>
+<style>
+  :root {
+    --bg-dark: #05010a;
+    --bg-card: #11071f;
+    --neon-pink: #ff007f;
+    --neon-purple: #9d00ff;
+    --neon-cyan: #00f3ff;
+    --neon-gold: #ffd700;
+    --neon-green: #00e676;
+    --neon-red: #ff1744;
+    --text-main: #f8f0ff;
+    --text-muted: #a68fc2;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    user-select: none;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    background-image: 
+      radial-gradient(circle at 12% 18%, rgba(255, 0, 127, 0.18) 0%, transparent 42%),
+      radial-gradient(circle at 88% 82%, rgba(0, 243, 255, 0.15) 0%, transparent 45%);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px;
+    overflow-x: hidden;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 16px;
+    width: 100%;
+    max-width: 1000px;
+  }
+
+  h1 {
+    font-size: 2.05rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-gold), var(--neon-cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-top: 4px;
+  }
+
+  /* Panel Superior */
+  .dashboard {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 1000px;
+    margin-bottom: 22px;
+  }
+
+  .panel-box {
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 0, 127, 0.35);
+    border-radius: 16px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+  }
+
+  .victim-badge {
+    font-size: 1rem;
+    font-weight: 900;
+    padding: 6px 15px;
+    border-radius: 30px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.25s ease;
+  }
+
+  .victim-santiago {
+    background: rgba(0, 243, 255, 0.15);
+    color: var(--neon-cyan);
+    border: 1px solid var(--neon-cyan);
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.35);
+  }
+
+  .victim-lina {
+    background: rgba(255, 0, 127, 0.15);
+    color: var(--neon-pink);
+    border: 1px solid var(--neon-pink);
+    box-shadow: 0 0 15px rgba(255, 0, 127, 0.35);
+  }
+
+  .victim-ambos {
+    background: rgba(255, 215, 0, 0.18);
+    color: var(--neon-gold);
+    border: 1px solid var(--neon-gold);
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+  }
+
+  .victim-wait {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ccc;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  select.intensity-select {
+    background: #1f1138;
+    color: var(--text-main);
+    border: 1px solid var(--neon-purple);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .shot-counter {
+    display: flex;
+    gap: 15px;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .shot-item span {
+    color: var(--neon-gold);
+    font-size: 1.15rem;
+  }
+
+  /* Arena Principal */
+  .main-arena {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 34px;
+    width: 100%;
+    max-width: 1140px;
+  }
+
+  /* Ruleta */
+  .wheel-wrapper {
+    position: relative;
+    width: 400px;
+    height: 400px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .pointer {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 18px solid transparent;
+    border-right: 18px solid transparent;
+    border-top: 34px solid #ffffff;
+    filter: drop-shadow(0 0 12px var(--neon-pink));
+    z-index: 10;
+  }
+
+  canvas#wheel {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    box-shadow: 
+      0 0 0 8px #1a0d30,
+      0 0 0 11px var(--neon-pink),
+      0 0 45px rgba(255, 0, 127, 0.45);
+    transition: transform 4.4s cubic-bezier(0.12, 0.85, 0.18, 1);
+  }
+
+  .spin-btn {
+    position: absolute;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #2a144d 0%, #0b0517 100%);
+    border: 3px solid var(--neon-cyan);
+    color: #fff;
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 0 22px rgba(0, 243, 255, 0.65), inset 0 0 12px rgba(0, 243, 255, 0.4);
+    z-index: 5;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .spin-btn:hover:not(:disabled) {
+    transform: scale(1.08);
+    box-shadow: 0 0 32px rgba(0, 243, 255, 0.95);
+  }
+
+  .spin-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Tarjeta */
+  .result-card {
+    flex: 1;
+    min-width: 330px;
+    max-width: 590px;
+    min-height: 410px;
+    background: linear-gradient(145deg, #170b2b 0%, #0c0518 100%);
+    border: 2px solid rgba(157, 0, 255, 0.45);
+    border-radius: 24px;
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.75);
+  }
+
+  .card-header-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .category-tag {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+
+  .challenge-text {
+    font-size: 1.22rem;
+    line-height: 1.55;
+    font-weight: 600;
+    color: #ffffff;
+    margin: auto 0;
+  }
+
+  .challenge-sub {
+    font-size: 0.94rem;
+    color: var(--neon-gold);
+    margin-top: 14px;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .timer-box {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 215, 0, 0.12);
+    border: 1px solid var(--neon-gold);
+    padding: 10px 16px;
+    border-radius: 12px;
+    margin-top: 14px;
+  }
+
+  .timer-display {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--neon-gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn-small {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .btn-action {
+    flex: 1;
+    min-width: 130px;
+    padding: 12px 10px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 800;
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition: 0.2s;
+    text-transform: uppercase;
+  }
+
+  .btn-done {
+    background: linear-gradient(90deg, #00c853, #00e676);
+    color: #041a0c;
+  }
+
+  .btn-shot-s {
+    background: linear-gradient(90deg, #0091ea, #00b0ff);
+    color: #fff;
+  }
+
+  .btn-shot-l {
+    background: linear-gradient(90deg, #d500f9, #ff007f);
+    color: #fff;
+  }
+
+  .btn-action:hover {
+    filter: brightness(1.12);
+    transform: translateY(-2px);
+  }
+
+  /* Agregar Personalizado */
+  .custom-section {
+    width: 100%;
+    max-width: 1000px;
+    margin-top: 28px;
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 18px;
+  }
+
+  .custom-section h3 {
+    font-size: 0.94rem;
+    color: var(--neon-cyan);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .custom-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .custom-form select, .custom-form input {
+    background: #0b0517;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+  }
+
+  .custom-form input {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .custom-form button {
+    background: var(--neon-purple);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .custom-form button:hover {
+    background: var(--neon-pink);
+  }
+
+  .stats-footer {
+    margin-top: 14px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    .wheel-wrapper {
+      width: 320px;
+      height: 320px;
+    }
+    h1 { font-size: 1.55rem; }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <h1>🏨 Amanecida Edición Hotel: Santiago & Lina 🏨</h1>
+    <div class="subtitle">Cero rellenos básicos — Riesgo real de hotel, duchas, ventanas, autocontrol extremo y locuras</div>
+  </header>
+
+  <div class="dashboard">
+    <div class="panel-box">
+      <span>Elegido al azar:</span>
+      <div id="victimDisplay" class="victim-badge victim-wait">¿Quién cae?</div>
+    </div>
+
+    <div class="panel-box">
+      <span>Temperatura:</span>
+      <select id="intensitySelect" class="intensity-select">
+        <option value="all">🎲 Mezcla Total (Todo sin filtro)</option>
+        <option value="calentando">🔥 Nivel 1: Calentando el Cuarto</option>
+        <option value="sinfiltro">🌶️ Nivel 2: Riesgo & Sin Censura</option>
+        <option value="extremo">😈 Nivel 3: Adrenalina / Hardcore</option>
+      </select>
+    </div>
+
+    <div class="panel-box shot-counter">
+      <div class="shot-item">🥃 Santiago: <span id="shotsSantiago">0</span></div>
+      <div class="shot-item">🥃 Lina: <span id="shotsLina">0</span></div>
+    </div>
+  </div>
+
+  <div class="main-arena">
+    <div class="wheel-wrapper">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="540" height="540"></canvas>
+      <button id="spinBtn" class="spin-btn" onclick="spinWheel()">GIRAR</button>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <div>
+        <div class="card-header-tags">
+          <span id="categoryTag" class="category-tag" style="background: rgba(0,243,255,0.15); color: #00f3ff;">
+            Listos en el hotel
+          </span>
+          <span id="targetTag" class="category-tag" style="background: rgba(255,255,255,0.1); color: #fff;">
+            Sorteo Aleatorio
+          </span>
+        </div>
+
+        <div id="challengeText" class="challenge-text">
+          Bienvenidos a la suite. Presionen <b>GIRAR</b>. Cada tiro sortea al azar a <b>Santiago</b>, <b>Lina</b> o <b>AMBOS</b>. Aprovechen cada rincón del hotel (ventanas, puerta al pasillo, ducha, espejos, escritorio) y prepárense para la adrenalina.
+        </div>
+        <div id="challengeSub" class="challenge-sub"></div>
+      </div>
+
+      <div class="timer-box" id="timerBox">
+        <span style="font-weight:700; font-size:0.9rem;">⏱️ CRONÓMETRO:</span>
+        <span class="timer-display" id="timerDisplay">01:00</span>
+        <button class="btn-small" id="timerBtn" onclick="toggleTimer()">Iniciar</button>
+      </div>
+
+      <div class="card-actions">
+        <button class="btn-action btn-done" onclick="nextReady()">✅ Cumplido / Listo</button>
+        <button class="btn-action btn-shot-s" onclick="addShot('Santiago')">🥃 +1 Shot Santiago</button>
+        <button class="btn-action btn-shot-l" onclick="addShot('Lina')">🥃 +1 Shot Lina</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="custom-section">
+    <h3>➕ Meter carta propia de hotel</h3>
+    <div class="custom-form">
+      <select id="customCat">
+        <option value="RIESGO_HOTEL">Riesgo de Hotel</option>
+        <option value="AUTOCONTROL">Autocontrol / Dominación</option>
+        <option value="SUITE_OBJETOS">Ducha / Espejo / Muebles</option>
+        <option value="POSICION">Posición Sexual</option>
+        <option value="CHISTOSO">Chistoso / Locura</option>
+        <option value="PREGUNTA">Pregunta Sin Filtro</option>
+        <option value="SHOT">Shot / Castigo</option>
+        <option value="SALVADO">Carta de Salvación</option>
+      </select>
+      <select id="customLevel">
+        <option value="sinfiltro">Nivel 2 (Riesgo / Sin Filtro)</option>
+        <option value="extremo">Nivel 3 (Adrenalina / Hardcore)</option>
+        <option value="calentando">Nivel 1 (Previa)</option>
+      </select>
+      <input type="text" id="customText" placeholder="Ej: Abre las cortinas de par en par mientras lo hacemos...">
+      <button onclick="addCustomItem()">Agregar</button>
+    </div>
+    <div class="stats-footer" id="totalCountDisplay"></div>
+  </div>
+
+<script>
+  // ==========================================
+  // 14 SECTORES DE LA RULETA EDICIÓN HOTEL
+  // ==========================================
+  const sectors = [
+    { label: "RIESGO HOTEL 🚨", key: "RIESGO_HOTEL", color: "#ff1744" },
+    { label: "AUTOCONTROL 🔒", key: "AUTOCONTROL", color: "#ff0055" },
+    { label: "SUITE / DUCHA 🚿", key: "SUITE_OBJETOS", color: "#0091ea" },
+    { label: "POSICIÓN 🔞", key: "POSICION", color: "#d50000" },
+    { label: "LOCURA 🤪", key: "CHISTOSO", color: "#ffab00" },
+    { label: "SALVADO 🛡️", key: "SALVADO", color: "#00c853" },
+    { label: "ADRENALINA ⚡", key: "RIESGO_HOTEL", color: "#c51162" },
+    { label: "SHOT 🥃", key: "SHOT", color: "#ff6d00" },
+    { label: "ESPEJO / OBJETO 🪞", key: "SUITE_OBJETOS", color: "#00b0ff" },
+    { label: "POSICIÓN 🔥", key: "POSICION", color: "#b71c1c" },
+    { label: "PREGUNTA 💋", key: "PREGUNTA", color: "#880e4f" },
+    { label: "DOMINACIÓN ⛓️", key: "AUTOCONTROL", color: "#aa00ff" },
+    { label: "CHISTOSO 🎭", key: "CHISTOSO", color: "#ffd600" },
+    { label: "SALVADO 👑", key: "SALVADO", color: "#00bfa5" }
+  ];
+
+  // ==========================================
+  // BANCO EXCLUSIVO EDICIÓN HOTEL
+  // santiago: cuando le sale a él
+  // lina: cuando le sale a ella
+  // ambos: cuando salen los dos
+  // ==========================================
+  const database = {
+    RIESGO_HOTEL: [
+      {
+        level: "extremo",
+        santiago: "🚨 CORTINAS ABIERTAS: <b>Santiago</b> abre de par en par las cortinas de la habitación (con las luces del cuarto encendidas), pega a <b>Lina</b> contra el vidrio de la ventana y la penetra por detrás durante 90 segundos mientras cualquiera de afuera podría ver.",
+        lina: "🚨 EXHIBICIÓN EN LA VENTANA: <b>Lina</b> abre las cortinas del cuarto con la luz prendida, se pega desnuda al vidrio mirando hacia afuera y deja que <b>Santiago</b> le toque los pechos y el clítoris por detrás durante 90 segundos.",
+        ambos: "🚨 SHOW EN EL VENTANAL: Abran todas las cortinas con la luz prendida y tengan 2 minutos de acción intensa pegados a la ventana.",
+        sub: "Pura adrenalina de hotel. Si alguno se acobarda, toma 2 shots.",
+        timer: 90
+      },
+      {
+        level: "extremo",
+        santiago: "🚨 PUERTA ENTREABIERTA AL PASILLO: <b>Santiago</b> quita el seguro de la puerta de la habitación, la deja entreabierta unos 10 centímetros hacia el pasillo del hotel, y se deja hacer oral de <b>Lina</b> (o la penetra pegados a la entrada) durante 60 segundos.",
+        lina: "🚨 RIESGO EN EL PASILLO: <b>Lina</b> abre la puerta del cuarto hacia el pasillo (sin seguro, apenas entornada), se arrodilla justo detrás de la puerta y le hace oral a <b>Santiago</b> durante 60 segundos.",
+        ambos: "🚨 AL BORDE DEL PASILLO: Dejen la puerta del cuarto sin seguro y entreabierta 5 centímetros mientras se besan y se tocan desnudos justo detrás durante 60 segundos.",
+        sub: "Si escuchan pasos en el pasillo, la adrenalina se dispara.",
+        timer: 60
+      },
+      {
+        level: "extremo",
+        santiago: "🚨 LLAMADA A RECEPCIÓN / ROOM SERVICE: <b>Santiago</b> marca a recepción desde el teléfono del cuarto para pedir una botella de agua o hielo (o preguntar a qué hora es el check-out) MIENTRAS <b>Lina</b> le está haciendo sexo oral o masturbándolo sin parar.",
+        lina: "🚨 HABLANDO CON RECEPCIÓN: <b>Lina</b> llama a recepción para pedir toallas extra o preguntar la clave del Wi-Fi con voz totalmente normal MIENTRAS <b>Santiago</b> la está penetrando o estimulándole el clítoris con los dedos.",
+        ambos: "🚨 LLAMADA EN ALTAVOZ: Uno llama a recepción a hacer una pregunta cualquiera mientras el otro lo/la estimula intensamente sin dejarlo/a hablar normal.",
+        sub: "Prohibido colgar antes de terminar la pregunta.",
+        timer: 60
+      },
+      {
+        level: "sinfiltro",
+        santiago: "🚨 SIN SEGURO Y SIN ROPA: <b>Santiago</b> le quita el seguro a la puerta del hotel, pone el letrero de 'Por favor arreglar la habitación' por fuera, y vuelve a la cama a penetrar a <b>Lina</b> por 2 minutos.",
+        lina: "🚨 SALIDA EXPRESS AL PASILLO: <b>Lina</b> se pone únicamente una bata o una toalla del hotel (completamente desnuda por debajo), sale al pasillo hasta el ascensor/escaleras y vuelve en 30 segundos.",
+        ambos: "🚨 BALCÓN / VENTANA ABIERTA: Si hay balcón o ventana que se abra, ábranla para que se escuche hacia afuera y tengan 90 segundos de acción sin importar el ruido.",
+        sub: "Lo que pasa en el hotel se queda en el hotel.",
+        timer: 90
+      },
+      {
+        level: "extremo",
+        santiago: "🚨 RUIDO AL MÁXIMO: <b>Santiago</b> tiene 90 segundos para penetrar a <b>Lina</b> con toda su fuerza con el objetivo de que los de la habitación de al lado golpeen la pared o se enteren de todo.",
+        lina: "🚨 SIN CENSURA SONORA: <b>Lina</b> monta a <b>Santiago</b> durante 90 segundos y tiene prohibido aguantarse los gemidos o gritos; tiene que hacer todo el ruido que quiera.",
+        ambos: "🚨 TERREMOTO EN LA SUITE: Tienen 90 segundos para mover esa cama de hotel lo más duro posible sin importar quién escuche.",
+        sub: "Cero timidez.",
+        timer: 90
+      },
+      {
+        level: "sinfiltro",
+        santiago: "🚨 FOTO DE RIESGO: <b>Santiago</b> toma una foto explícita (sin caras si prefieren) en un lugar arriesgado del cuarto (la ventana, la puerta o el espejo del baño) para guardarla en su galería privada.",
+        lina: "🚨 SELFIE DE HOTEL: <b>Lina</b> se toma una foto súper explícita frente al espejo del baño o en la cama mientras <b>Santiago</b> la está tocando.",
+        ambos: "🚨 RECUERDO DE LA NOCHE: Tómense una foto juntos en la posición más caliente que hayan hecho hoy.",
+        sub: "Si alguno se niega, 2 shots."
+      }
+    ],
+
+    AUTOCONTROL: [
+      {
+        level: "extremo",
+        santiago: "🔒 TU PETICIÓN ESPECIAL (MODO DIOS): Durante 3 minutos, <b>Santiago</b> puede hacerle absolutamente lo que quiera a <b>Lina</b> (penetrarla, tocarle los pechos, estimularle el clítoris, nalguearla), PERO <b>Santiago tiene estrictamente prohibido venirse</b> y <b>Lina tiene estrictamente prohibido gemir o hacer ruido</b>.",
+        lina: "🔒 TU PETICIÓN ESPECIAL (MODO DIOSA): Durante 3 minutos, <b>Lina</b> puede hacerle absolutamente lo que quiera a <b>Santiago</b> (montarlo, masturbarlo, hacerle oral, morderlo), PERO <b>Santiago tiene estrictamente prohibido venirse</b> y <b>Lina tiene estrictamente prohibido gemir</b>.",
+        ambos: "🔒 RETO SUPREMO DE AUTOCONTROL: Durante 3 minutos de acción sin filtro entre ambos, <b>Santiago tiene prohibido venirse</b> y <b>Lina tiene prohibido soltar un solo gemido</b>.",
+        sub: "Si Santiago se viene o Lina gime antes de que suene el reloj, el que pierda toma 2 shots.",
+        timer: 180
+      },
+      {
+        level: "extremo",
+        santiago: "🔒 TORTURA DE SILENCIO CON ALMOHADA: <b>Santiago</b> estimula el clítoris de <b>Lina</b> con los dedos o la penetra profundo durante 2 minutos, mientras <b>Lina</b> tiene una almohada en la cara y prohibido emitir el más mínimo sonido.",
+        lina: "🔒 ESTATUA DE ACERO: <b>Lina</b> le hace sexo oral y masturba a <b>Santiago</b> durante 2 minutos mientras él tiene prohibido mover la cadera, agarrarle la cabeza o venirse.",
+        ambos: "🔒 GUERRA DE NERVIOS: Hagan su posición favorita durante 2 minutos sin hacer ruido y sin que ninguno de los dos pueda llegar al orgasmo todavía.",
+        sub: "El primero que pierda el control paga con shot doble.",
+        timer: 120
+      },
+      {
+        level: "extremo",
+        santiago: "🔒 AL BORDE DEL ABISMO (EDGING): <b>Santiago</b> lleva a <b>Lina</b> con sus dedos o penetración hasta el 99% del orgasmo, y justo cuando esté temblando, se detiene y se aleja 15 segundos. Repitan 3 veces seguidas.",
+        lina: "🔒 AL BORDE DEL ABISMO (EDGING): <b>Lina</b> masturba o le hace oral a <b>Santiago</b> hasta llevarlo al límite, y justo antes de que se venga, suelta todo por 15 segundos. Repitan 3 veces seguidas.",
+        ambos: "🔒 FRENO EN SECO: Empiecen a hacerlo rápido, y cada 25 segundos tienen que quedarse completamente congelados 10 segundos sin mover un músculo.",
+        sub: "Tortura psicológica y física.",
+        timer: 180
+      },
+      {
+        level: "sinfiltro",
+        santiago: "🔒 ATADO A LA CABECERA: <b>Santiago</b> mantiene sus manos agarradas a la cabecera de la cama durante 2 minutos sin soltarlas mientras <b>Lina</b> se sienta encima o lo toca como ella quiera.",
+        lina: "🔒 MANOS ESPOSADAS: <b>Lina</b> mantiene ambas manos detrás de la espalda (o atadas con una toalla de mano) durante 2 minutos mientras <b>Santiago</b> le besa y toca los pechos y el clítoris sin descanso.",
+        ambos: "🔒 CERO MANOS: Durante 2 minutos pueden besarse, frotarse y penetrar, pero ninguno de los dos puede usar las manos para tocar al otro.",
+        sub: "Si usan las manos, shot inmediato.",
+        timer: 120
+      },
+      {
+        level: "extremo",
+        santiago: "🔒 MANDATO ABSOLUTO DE 4 MINUTOS: Durante 4 minutos completos, <b>Santiago</b> tiene autoridad total sobre <b>Lina</b>. Cada orden (posición, nalgadas, ritmo, palabras sucias) se cumple al instante sin decir que no.",
+        lina: "🔒 MANDATO ABSOLUTO DE 4 MINUTOS: Durante 4 minutos completos, <b>Lina</b> manda en todo. <b>Santiago</b> debe obedecer cada orden física o sexual sin chistar.",
+        ambos: "🔒 MIRADA DE ACERO: Penetración intensa durante 90 segundos mirándose fijamente a los ojos sin apartar la mirada ni un segundo.",
+        sub: "Entrega total.",
+        timer: 240
+      }
+    ],
+
+    SUITE_OBJETOS: [
+      {
+        level: "extremo",
+        santiago: "🚿 ASALTO BAJO LA DUCHA: <b>Santiago</b> lleva a <b>Lina</b> al baño del hotel, abre la ducha caliente, la pega contra los azulejos y la penetra por detrás bajo el agua durante 3 minutos.",
+        lina: "🚿 JABÓN Y ORAL EN LA DUCHA: <b>Lina</b> mete a <b>Santiago</b> a la ducha, lo enjabona entero y le hace una masturbación y oral intenso bajo el chorro de agua por 3 minutos.",
+        ambos: "🚿 VAPOR EN EL BAÑO: Métanse juntos a la ducha del hotel y pasen 3 minutos entre jabón, besos y acción contra la pared.",
+        sub: "Aprovechando el agua caliente ilimitada del hotel.",
+        timer: 180
+      },
+      {
+        level: "sinfiltro",
+        santiago: "🪞 SHOW FRENTE AL ESPEJO GRANDE: <b>Santiago</b> lleva a <b>Lina</b> frente al espejo grande de la habitación o del baño y la penetra por detrás (o le toca los pechos y el clítoris) obligándola a mirar todo en el reflejo durante 2 minutos.",
+        lina: "🪞 ESPEJO DEL BAÑO: <b>Lina</b> sienta a <b>Santiago</b> en el borde del lavamanos (o se apoya ella en el mueble frente al espejo) y le hace oral o lo monta viéndose en el espejo por 2 minutos.",
+        ambos: "🪞 MORBO VISUAL: Hagan su posición más explícita justo frente al espejo del cuarto durante 2 minutos sin dejar de mirarse.",
+        sub: "Prohibido cerrar los ojos.",
+        timer: 120
+      },
+      {
+        level: "sinfiltro",
+        santiago: "🖥️ EL ESCRITORIO / MUEBLE DE LA TV: <b>Santiago</b> despeja el escritorio o mueble de la habitación, sienta a <b>Lina</b> en el borde con las piernas abiertas y la penetra de pie durante 2 minutos.",
+        lina: "🪑 EL SILLÓN DE LA SUITE: <b>Lina</b> empuja a <b>Santiago</b> al sillón/poltrona de la habitación y se monta encima de él (de espaldas o de frente) durante 2 minutos.",
+        ambos: "🛏️ FUERA DE LA CAMA: Prohibido tocar la cama en esta ronda. Tienen 2 minutos para hacerlo usando el escritorio, el sillón o el piso con una toalla.",
+        sub: "Estrenando todo el mobiliario del hotel.",
+        timer: 120
+      },
+      {
+        level: "sinfiltro",
+        santiago: "🧊 HIELO DEL MINIBAR: <b>Santiago</b> toma un cubo de hielo en la boca y rodea ambos pezones de <b>Lina</b> y sus muslos internos hasta que se derrita por completo.",
+        lina: "🧊 BOCA HELADA: <b>Lina</b> se mete un cubo de hielo a la boca durante 15 segundos para enfriarla y enseguida le hace oral a <b>Santiago</b> durante 90 segundos.",
+        ambos: "🧊 PASE DE HIELO DESNUDOS: Pásense un cubo de hielo de boca en boca mientras se besan y se frotan cuerpo con cuerpo hasta que desaparezca.",
+        sub: "Contraste extremo.",
+        timer: 90
+      },
+      {
+        level: "extremo",
+        santiago: "🧴 PISTA RESBALADIZA: <b>Santiago</b> unta aceite, crema o lubricante por toda la espalda, glúteos y pechos de <b>Lina</b>, la masajea con fuerza y frota su miembro contra sus glúteos resbaladizos por 90 segundos.",
+        lina: "🧴 MANOS RESBALADIZAS: <b>Lina</b> se llena las manos de lubricante o crema y le hace una masturbación intensa a dos manos a <b>Santiago</b> durante 90 segundos.",
+        ambos: "🧴 CUERPO CON CUERPO: Échense crema o aceite en el torso y frótense pecho con pecho mientras se besan y se mueven por 90 segundos.",
+        sub: "Todo bien lubricado.",
+        timer: 90
+      },
+      {
+        level: "calentando",
+        santiago: "💳 LA TARJETA DEL HOTEL: <b>Santiago</b> pasa el borde de la tarjeta/llave de la habitación suavemente por el cuello, pechos, abdomen y glúteos de <b>Lina</b> mientras le besa la espalda.",
+        lina: "🧣 TOALLA DE MANO: <b>Lina</b> enrolla una toalla de mano del baño y la usa para darle nalgadas juguetonas a <b>Santiago</b> o para amarrarle las manos.",
+        ambos: "🛏️ MONTAÑA DE ALMOHADAS: Junten todas las almohadas de la cama (mínimo 4) para armar una plataforma elevada y úsenla para cambiar el ángulo de penetración.",
+        sub: "Ingeniería de hotel.",
+        timer: 90
+      }
+    ],
+
+    CHISTOSO: [
+      {
+        level: "calentando",
+        santiago: "🎙️ NARRADOR DE CHAMPIONS LEAGUE: Durante 1 minuto, <b>Santiago</b> tiene que tocar o besar sensualmente a <b>Lina</b> mientras narra lo que hace como si fuera el gol de la final ('¡Se perfila por derecha, amaga, qué control de balón de Lina, se viene el remate!').",
+        lina: "🎙️ REPORTERA DE ÚLTIMA HORA: Durante 1 minuto, <b>Lina</b> toca o le baila a <b>Santiago</b> mientras habla con voz súper seria de noticiero ('Interrumpimos la programación desde el hotel para reportar un sismo de magnitud 9 en esta cama...').",
+        ambos: "🎭 TELENOVELA DRAMÁTICA: Actúen durante 1 minuto una escena súper exagerada de telenovela ('¡Eres un descarado, Santiago, cómo te atreves a mirarme así!') mientras se quitan la ropa.",
+        sub: "Si alguno se ríe a carcajadas antes del minuto, toma shot.",
+        timer: 60
+      },
+      {
+        level: "sinfiltro",
+        santiago: "🐕 PERRITO ENTRENADO: <b>Santiago</b> gatea en cuatro por la cama como un perro hacia <b>Lina</b>, suelta un ladrido suave y le da besos en los muslos y el abdomen hasta que ella le dé una palmada para subir.",
+        lina: "🐈 GATITA SALVAJE: <b>Lina</b> gatea sensualmente hacia <b>Santiago</b>, se frota contra su pecho y su entrepierna como un gato en celo y le muerde suavemente el cuello.",
+        ambos: "🤖 PROTOCOLO ROBÓTICO: Durante 45 segundos tienen que besarse y moverse con movimientos cuadrados y voz de robot ('Iniciando secuencia de placer... bip-bop').",
+        sub: "Risas y calentura al mismo tiempo.",
+        timer: 45
+      },
+      {
+        level: "sinfiltro",
+        santiago: "👨‍⚕️ REVISIÓN MÉDICA DE URGENCIA: <b>Santiago</b> finge ser un médico súper serio ('Señorita Lina, su ritmo cardíaco está disparado, debo revisar sus pechos y su pelvis de inmediato') durante 90 segundos.",
+        lina: "👩‍⚕️ LA DOCTORA LINA EN TURNO: <b>Lina</b> usa su lado médico para hacerle un 'examen físico completo y sin ropa' a <b>Santiago</b> durante 90 segundos con cara muy profesional.",
+        ambos: "👮‍♀️ REQUISA POLICIAL: Uno hace de policía y el otro de sospechoso ('¡Manos contra la pared del hotel, tengo orden de revisarlo/a de pies a cabeza!').",
+        sub: "Juego de rol con humor.",
+        timer: 90
+      },
+      {
+        level: "extremo",
+        santiago: "🦍 GRITO DE TARZÁN: Antes de empezar a penetrar o tocar a <b>Lina</b> en esta ronda, <b>Santiago</b> tiene que pararse en la cama desnudo, darse golpes en el pecho y soltar un grito de guerra.",
+        lina: "🏆 DISCURSO DE LOS ÓSCAR: Antes de dejar que <b>Santiago</b> la toque, <b>Lina</b> tiene que agarrar una botella o el control del TV como micrófono y dar un discurso de 15 segundos agradeciendo por su cuerpo antes de abrir las piernas.",
+        ambos: "⏱️ MARATÓN DE BESOS CONTADOS: Tienen 30 segundos para darse la mayor cantidad de besos posibles en diferentes zonas del cuerpo contando en voz alta ('1, 2, 3...').",
+        sub: "Cero vergüenza.",
+        timer: 30
+      },
+      {
+        level: "calentando",
+        santiago: "🕺 STRIPTEASE DE CAMPEÓN: <b>Santiago</b> tiene que quitarse una prenda bailando como bailarín exótico profesional poniendo la cara más seria y seductora posible.",
+        lina: "💃 PASARELA DE LENCERÍA: <b>Lina</b> camina por todo el cuarto como modelo profesional, hace una pose frente al espejo y se quita una prenda lentamente.",
+        ambos: "🎤 CONCIERTO PRIVADO: Pongan una canción súper intensa y cántenla a grito herido mirándose a los ojos mientras están desnudos o en ropa interior.",
+        sub: "El que le meta más actitud pide un deseo.",
+        timer: 60
+      }
+    ],
+
+    POSICION: [
+      {
+        level: "sinfiltro",
+        santiago: "POSICIÓN: 'Perrito Profundo'. <b>Lina</b> se pone en cuatro arqueando bien la espalda y <b>Santiago</b> la penetra desde atrás agarrándola con fuerza de las caderas o el cabello.",
+        lina: "POSICIÓN: 'Perrito Profundo'. <b>Lina</b> baja el pecho hacia el colchón y levanta la cadera al máximo para que <b>Santiago</b> entre lo más profundo posible.",
+        ambos: "POSICIÓN: 'Perrito Profundo'. Ángulo máximo y nalgadas obligatorias.",
+        sub: "Sin piedad.",
+        timer: 120
+      },
+      {
+        level: "sinfiltro",
+        santiago: "POSICIÓN: 'La Amazona Invertida'. <b>Santiago</b> se acuesta boca arriba y <b>Lina</b> se monta encima dándole la espalda para controlar el ritmo mientras él le nalguea los glúteos.",
+        lina: "POSICIÓN: 'La Amazona Invertida'. <b>Lina</b> se monta de espaldas sobre <b>Santiago</b> apoyando las manos en sus muslos para rebotar con fuerza.",
+        ambos: "POSICIÓN: 'Vaquera al Revés'. Vista brutal para Santiago y control total para Lina.",
+        sub: "Ritmo intenso.",
+        timer: 120
+      },
+      {
+        level: "sinfiltro",
+        santiago: "POSICIÓN: 'Al Filo de la Cama'. <b>Lina</b> se acuesta boca arriba justo en el borde del colchón con las piernas en los hombros de <b>Santiago</b>, que penetra de pie.",
+        lina: "POSICIÓN: 'Al Filo de la Cama'. <b>Lina</b> se acomoda en el filo del colchón con una almohada debajo de la cadera mientras <b>Santiago</b> la penetra de pie.",
+        ambos: "POSICIÓN: 'Al Filo de la Cama'. Comodidad máxima y penetración directa.",
+        sub: "Potencia pura.",
+        timer: 120
+      },
+      {
+        level: "extremo",
+        santiago: "POSICIÓN: 'Boca Abajo Plana (La Prensa)'. <b>Lina</b> se acuesta completamente boca abajo con las piernas juntas y <b>Santiago</b> se acuesta encima entrando por detrás con todo su peso.",
+        lina: "POSICIÓN: 'Boca Abajo Plana'. <b>Lina</b> se acuesta boca abajo sobre una almohada para sentir toda la presión de <b>Santiago</b> encima y el roce directo en su clítoris.",
+        ambos: "POSICIÓN: 'La Prensa'. Fricción directa en el clítoris contra el colchón y penetración súper ajustada.",
+        sub: "Sensación brutal.",
+        timer: 120
+      },
+      {
+        level: "extremo",
+        santiago: "POSICIÓN: 'Vaquera Inclinada (Grinding)'. <b>Santiago</b> semi-sentado en almohadas, y <b>Lina</b> se monta inclinándose hacia adelante para frotar pecho con pecho y estimular su clítoris con el pubis de él.",
+        lina: "POSICIÓN: 'Vaquera Inclinada'. <b>Lina</b> se pega pecho con pecho encima de <b>Santiago</b> moviendo la pelvis de adelante hacia atrás sin despegarse.",
+        ambos: "POSICIÓN: 'Vaquera Inclinada'. Estimulación directa de clítoris y penetración simultánea.",
+        sub: "Orgasmos garantizados.",
+        timer: 120
+      },
+      {
+        level: "extremo",
+        santiago: "POSICIÓN: 'El Yunque'. <b>Lina</b> boca arriba doblando sus piernas hacia los hombros mientras <b>Santiago</b> entra desde arriba con toda la profundidad.",
+        lina: "POSICIÓN: 'El Yunque'. <b>Lina</b> lleva sus rodillas hacia el pecho para abrir el ángulo al máximo para <b>Santiago</b>.",
+        ambos: "POSICIÓN: 'El Yunque'. Penetración profunda y contacto visual directo.",
+        sub: "Solo para valientes.",
+        timer: 120
+      },
+      {
+        level: "calentando",
+        santiago: "POSICIÓN: 'La Cucharita Íntima'. Acostados de lado, <b>Santiago</b> entra por detrás bien pegado a <b>Lina</b> mientras con su mano libre le estimula el clítoris y los pechos.",
+        lina: "POSICIÓN: 'La Cucharita Íntima'. <b>Lina</b> se acuesta de lado pegada a <b>Santiago</b>, guiando su mano hacia su clítoris mientras él la penetra despacio por detrás.",
+        ambos: "POSICIÓN: 'La Cucharita Íntima'. Súper cómoda, profunda y perfecta para estimular por delante y por detrás.",
+        sub: "Ideal para esta noche.",
+        timer: 120
+      }
+    ],
+
+    PREGUNTA: [
+      {
+        level: "sinfiltro",
+        santiago: "<b>Santiago</b>, ¿qué es lo más sucio, explícito o morboso que has imaginado hacerle a Lina cuando estás solo tocándote?",
+        lina: "<b>Lina</b>, ¿qué es lo más sucio, explícito o morboso que has imaginado hacerle a Santiago cuando estás sola tocándote?",
+        ambos: "Confiesen una fantasía sexual que nunca se hayan contado por pena.",
+        sub: "Prohibido censurar palabras."
+      },
+      {
+        level: "sinfiltro",
+        santiago: "<b>Santiago</b>, ¿qué te gusta más cuando Lina te hace sexo oral y qué movimiento exacto te hace perder el control?",
+        lina: "<b>Lina</b>, ¿qué movimiento exacto de los dedos de Santiago en tu clítoris o qué posición te hace venir más rápido?",
+        ambos: "Díganse al oído qué quieren que el otro les haga en los próximos 10 minutos.",
+        sub: "Tomen nota para aplicarlo hoy."
+      },
+      {
+        level: "extremo",
+        santiago: "<b>Santiago</b>, si pudieras grabar un video XXX con Lina esta noche, ¿qué escena exacta te gustaría filmar?",
+        lina: "<b>Lina</b>, ¿alguna vez has fantaseado con hacerlo en un lugar donde casi nos descubran? Cuenta dónde y cómo.",
+        ambos: "Si pudieran cumplir UNA locura sexual esta semana sin importar qué sea, ¿cuál elegirían?",
+        sub: "Cero tabúes."
+      },
+      {
+        level: "sinfiltro",
+        santiago: "<b>Santiago</b>, del 1 al 10, ¿qué tanto te prende que Lina te hable sucio o te domine en la cama?",
+        lina: "<b>Lina</b>, del 1 al 10, ¿qué tanto te prende que Santiago te agarre del cuello/cabello o te dé nalgadas mientras lo hacen?",
+        ambos: "Digan una palabra o frase sucia que les encante escuchar en la cama.",
+        sub: "Sinceridad total."
+      }
+    ],
+
+    SHOT: [
+      {
+        level: "sinfiltro",
+        santiago: "🥃 SHOT EN LOS PECHOS: <b>Lina</b> sostiene el vaso de shot entre sus pechos (sin usar las manos) y <b>Santiago</b> debe tomarlo usando únicamente la boca.",
+        lina: "🥃 SHOT EN EL ABDOMEN BAJO: <b>Santiago</b> se acuesta boca arriba con el vaso de shot sobre su abdomen bajo y <b>Lina</b> lo toma usando únicamente la boca.",
+        ambos: "🥃 SHOT + PRENDA FUERA: Ambos se toman un shot y cada uno le quita una prenda al otro.",
+        sub: "Prohibido meter las manos."
+      },
+      {
+        level: "extremo",
+        santiago: "🥃 BESO DE LICOR: <b>Santiago</b> toma un sorbo grande de trago, lo mantiene en la boca y se lo pasa a <b>Lina</b> en un beso profundo boca a boca.",
+        lina: "🥃 BESO DE LICOR: <b>Lina</b> toma un sorbo grande de trago, lo mantiene en la boca y se lo pasa a <b>Santiago</b> boca a boca.",
+        ambos: "🥃 DOBLE O NADA: Se toman 2 shots cada uno, o si quieren salvarse del trago, tienen 2 minutos de acción intensa ya mismo.",
+        sub: "Sin regar una gota."
+      },
+      {
+        level: "calentando",
+        santiago: "🥃 BODY SHOT EN EL CUELLO: <b>Santiago</b> pone sal o azúcar en el cuello o clavícula de <b>Lina</b>, lo lame y se toma el shot de un golpe.",
+        lina: "🥃 BODY SHOT EN EL PECHO: <b>Lina</b> pone sal o azúcar en el pecho de <b>Santiago</b>, lo lame y se toma el shot de un golpe.",
+        ambos: "🥃 BRINDIS DE HOTEL: Santiago y Lina se toman un shot con los brazos entrelazados y cierran con un beso de 20 segundos.",
+        sub: "Salud por ustedes."
+      }
+    ],
+
+    SALVADO: [
+      {
+        level: "calentando",
+        santiago: "🛡️ ¡SANTIAGO SE SALVA! Tienes inmunidad total en esta ronda. No haces reto, no respondes preguntas y no tomas shot.",
+        lina: "🛡️ ¡LINA SE SALVA! Tienes inmunidad total en esta ronda. No haces reto, no respondes preguntas y no tomas shot.",
+        ambos: "🛡️ ¡TREGUA DE AMANECIDA! Ambos se salvan. Tómense 1 minuto para abrazarse, hidratarse y respirar.",
+        sub: "Suerte de campeón."
+      },
+      {
+        level: "sinfiltro",
+        santiago: "👑 MASAJE VIP PARA SANTIAGO: Te salvas de todo y además <b>Lina</b> debe hacerte un masaje sensual en la espalda, cuello o muslos durante 2 minutos.",
+        lina: "👑 MASAJE VIP PARA LINA: Te salvas de todo y además <b>Santiago</b> debe hacerte un masaje sensual en la espalda, glúteos y piernas durante 2 minutos.",
+        ambos: "👑 COMODÍN DE DESEO: El primero que diga 'MÍO' gana un vale para pedir la posición o acto que quiera en el siguiente turno.",
+        sub: "A consentir al ganador.",
+        timer: 120
+      },
+      {
+        level: "extremo",
+        santiago: "🔄 REBOTE PARA LINA: <b>Santiago</b> se salva y le rebota este turno a <b>Lina</b>, quien debe quitarse una prenda y tomarse un shot.",
+        lina: "🔄 REBOTE PARA SANTIAGO: <b>Lina</b> se salva y le rebota este turno a <b>Santiago</b>, quien debe quitarse una prenda y tomarse un shot.",
+        ambos: "🛡️ ESCUDO ANTI-SHOT: Ambos ganan un escudo para librarse de cualquier shot futuro esta noche.",
+        sub: "Karma instantáneo."
+      }
+    ]
+  };
+
+  // ==========================================
+  // ESTADO Y SONIDOS
+  // ==========================================
+  let shots = { Santiago: 0, Lina: 0 };
+  let currentRotation = 0;
+  let isSpinning = false;
+  let usedIndices = {};
+
+  let timerInterval = null;
+  let timerSeconds = 60;
+  let timerRunning = false;
+
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playTickSound() {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(620, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.04);
+    gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.04);
+  }
+
+  function playWinSound() {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const notes = [440, 554.37, 659.25, 880];
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.08);
+      gain.gain.setValueAtTime(0.2, audioCtx.currentTime + idx * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + idx * 0.08 + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + idx * 0.08);
+      osc.stop(audioCtx.currentTime + idx * 0.08 + 0.35);
+    });
+  }
+
+  // ==========================================
+  // DIBUJO DE LA RULETA
+  // ==========================================
+  const canvas = document.getElementById("wheel");
+  const ctx = canvas.getContext("2d");
+  const numSectors = sectors.length;
+  const arcSize = (2 * Math.PI) / numSectors;
+
+  function drawWheel() {
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = canvas.width / 2 - 10;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < numSectors; i++) {
+      const angle = i * arcSize;
+      ctx.beginPath();
+      ctx.moveTo(centerX, centerY);
+      ctx.arc(centerX, centerY, radius, angle, angle + arcSize);
+      ctx.closePath();
+      ctx.fillStyle = sectors[i].color;
+      ctx.fill();
+
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#0e061c";
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.rotate(angle + arcSize / 2);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 13.5px 'Segoe UI', sans-serif";
+      ctx.shadowColor = "rgba(0,0,0,0.95)";
+      ctx.shadowBlur = 5;
+      ctx.fillText(sectors[i].label, radius - 16, 5);
+      ctx.restore();
+    }
+  }
+
+  drawWheel();
+  updateTotalCounter();
+
+  // ==========================================
+  // GIRO Y SORTEO ALEATORIO DE JUGADOR
+  // ==========================================
+  function pickRandomTarget() {
+    const r = Math.random();
+    if (r < 0.43) return "Santiago";
+    if (r < 0.86) return "Lina";
+    return "Ambos";
+  }
+
+  function spinWheel() {
+    if (isSpinning) return;
+    isSpinning = true;
+    document.getElementById("spinBtn").disabled = true;
+    stopTimer();
+
+    const victimBadge = document.getElementById("victimDisplay");
+    let nameFlip = 0;
+    const nameInterval = setInterval(() => {
+      nameFlip++;
+      if (nameFlip % 2 === 0) {
+        victimBadge.textContent = "Santiago...";
+        victimBadge.className = "victim-badge victim-santiago";
+      } else {
+        victimBadge.textContent = "Lina...";
+        victimBadge.className = "victim-badge victim-lina";
+      }
+    }, 130);
+
+    const extraSpins = 5 + Math.floor(Math.random() * 5);
+    const randomDegree = Math.floor(Math.random() * 360);
+    currentRotation += extraSpins * 360 + randomDegree;
+    canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+    let tickCount = 0;
+    const maxTicks = 28;
+    function scheduleTick() {
+      if (tickCount < maxTicks && isSpinning) {
+        playTickSound();
+        tickCount++;
+        const delay = 45 + Math.pow(tickCount, 1.85);
+        setTimeout(scheduleTick, delay);
+      }
+    }
+    scheduleTick();
+
+    setTimeout(() => {
+      clearInterval(nameInterval);
+      isSpinning = false;
+      document.getElementById("spinBtn").disabled = false;
+      playWinSound();
+
+      const normalizedDeg = currentRotation % 360;
+      const pointerAngle = (270 - normalizedDeg + 360) % 360;
+      const sectorAngle = 360 / numSectors;
+      const winningIndex = Math.floor(pointerAngle / sectorAngle);
+      const chosenSector = sectors[winningIndex];
+
+      const chosenTarget = pickRandomTarget();
+      showChallenge(chosenSector, chosenTarget);
+    }, 4450);
+  }
+
+  function showChallenge(sector, target) {
+    const intensity = document.getElementById("intensitySelect").value;
+    const pool = database[sector.key] || database.RIESGO_HOTEL;
+
+    let filtered = pool.filter(item => {
+      if (intensity === "all") return true;
+      return item.level === intensity;
+    });
+
+    if (filtered.length === 0) filtered = pool;
+
+    const keyTrack = `${sector.key}_${intensity}`;
+    if (!usedIndices[keyTrack]) usedIndices[keyTrack] = [];
+    if (usedIndices[keyTrack].length >= filtered.length) {
+      usedIndices[keyTrack] = [];
+    }
+
+    let available = filtered
+      .map((item, idx) => ({ item, idx }))
+      .filter(obj => !usedIndices[keyTrack].includes(obj.idx));
+
+    const picked = available[Math.floor(Math.random() * available.length)].item;
+    const pickedIdx = filtered.indexOf(picked);
+    usedIndices[keyTrack].push(pickedIdx);
+
+    const victimBadge = document.getElementById("victimDisplay");
+    const targetTag = document.getElementById("targetTag");
+    let finalHtml = "";
+
+    if (target === "Santiago") {
+      victimBadge.textContent = "🎯 SANTIAGO";
+      victimBadge.className = "victim-badge victim-santiago";
+      targetTag.textContent = "LE TOCA A: SANTIAGO";
+      targetTag.style.background = "rgba(0, 243, 255, 0.2)";
+      targetTag.style.color = "#00f3ff";
+      finalHtml = picked.santiago;
+    } else if (target === "Lina") {
+      victimBadge.textContent = "🎯 LINA";
+      victimBadge.className = "victim-badge victim-lina";
+      targetTag.textContent = "LE TOCA A: LINA";
+      targetTag.style.background = "rgba(255, 0, 127, 0.2)";
+      targetTag.style.color = "#ff007f";
+      finalHtml = picked.lina;
+    } else {
+      victimBadge.textContent = "🔥 AMBOS";
+      victimBadge.className = "victim-badge victim-ambos";
+      targetTag.textContent = "LE TOCA A: AMBOS";
+      targetTag.style.background = "rgba(255, 215, 0, 0.2)";
+      targetTag.style.color = "#ffd700";
+      finalHtml = picked.ambos;
+    }
+
+    const tagEl = document.getElementById("categoryTag");
+    tagEl.textContent = sector.label;
+    tagEl.style.backgroundColor = sector.color + "33";
+    tagEl.style.color = "#ffffff";
+    tagEl.style.border = `1px solid ${sector.color}`;
+
+    document.getElementById("challengeText").innerHTML = finalHtml;
+    document.getElementById("challengeSub").textContent = picked.sub || "";
+
+    const timerBox = document.getElementById("timerBox");
+    if (picked.timer) {
+      timerSeconds = picked.timer;
+      updateTimerDisplay();
+      timerBox.style.display = "flex";
+    } else {
+      timerBox.style.display = "none";
+    }
+  }
+
+  // ==========================================
+  // SHOTS, TEMPORIZADOR Y PERSONALIZADOS
+  // ==========================================
+  function addShot(person) {
+    shots[person]++;
+    document.getElementById(`shots${person}`).textContent = shots[person];
+  }
+
+  function nextReady() {
+    stopTimer();
+    const victimBadge = document.getElementById("victimDisplay");
+    victimBadge.textContent = "¿Quién cae?";
+    victimBadge.className = "victim-badge victim-wait";
+    document.getElementById("challengeText").innerHTML = "Ronda completada. Presionen <b>GIRAR</b> para el siguiente reto de hotel, riesgo, locura o salvación.";
+    document.getElementById("challengeSub").textContent = "";
+    document.getElementById("timerBox").style.display = "none";
+  }
+
+  function updateTimerDisplay() {
+    const mins = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+    const secs = String(timerSeconds % 60).padStart(2, "0");
+    document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
+  }
+
+  function toggleTimer() {
+    const btn = document.getElementById("timerBtn");
+    if (timerRunning) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      btn.textContent = "Reanudar";
+    } else {
+      timerRunning = true;
+      btn.textContent = "Pausar";
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          btn.textContent = "¡Tiempo!";
+          playWinSound();
+        }
+      }, 1000);
+    }
+  }
+
+  function stopTimer() {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById("timerBtn").textContent = "Iniciar";
+  }
+
+  function addCustomItem() {
+    const cat = document.getElementById("customCat").value;
+    const level = document.getElementById("customLevel").value;
+    const text = document.getElementById("customText").value.trim();
+
+    if (!text) {
+      alert("Escribe algo primero.");
+      return;
+    }
+
+    database[cat].push({
+      level: level,
+      santiago: `<b>Santiago</b>: ${text}`,
+      lina: `<b>Lina</b>: ${text}`,
+      ambos: `<b>Santiago y Lina</b>: ${text}`,
+      sub: "Agregado personalizado por ustedes 🔥"
+    });
+
+    document.getElementById("customText").value = "";
+    updateTotalCounter();
+    alert("¡Agregado a la ruleta! Ya puede salir en cualquier giro.");
+  }
+
+  function updateTotalCounter() {
+    let totalCards = 0;
+    Object.values(database).forEach(arr => totalCards += arr.length * 3);
+    document.getElementById("totalCountDisplay").textContent = `Total de variaciones cargadas en la ruleta: ${totalCards} cartas únicas de hotel`;
+  }
+</script>
+</body>
+</html>
